@@ -1,0 +1,48 @@
+name: SonarQube Quality Gate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sonarqube:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript compile-check
+        run: npm run typecheck
+
+      - name: Run custom scanner
+        run: npm run scan
+
+      - name: Authenticate to SonarQube using OIDC
+        id: auth
+        uses: SonarSource/sonarqube-auth-action@v1.2
+
+      - name: SonarQube Scan
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        with:
+          args: >
+            -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
+            -Dsonar.organization=${{ steps.auth.outputs.organization }}
+            -Dsonar.typescript.tsconfigPath=tsconfig.json
+            -Dsonar.qualitygate.wait=true

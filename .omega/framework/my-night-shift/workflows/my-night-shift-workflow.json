@@ -140,7 +140,7 @@
             },
             "omegaInit": {
               "brief": "Build a reliable local agent for My Night Shift.",
-              "generatedAt": "2026-12-16T16:55:17.567Z",
+              "generatedAt": "2026-12-16T19:22:04.934Z",
               "sandboxMode": "local",
               "source": "omega init"
             },

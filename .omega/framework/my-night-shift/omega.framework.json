@@ -2,7 +2,7 @@
   "files": [
     {
       "artifactId": "agent_spec_my-night-shift-json",
-      "fingerprint": "fnv1a64:5c7238ec0ca06ac4",
+      "fingerprint": "fnv1a64:efdf5ac37f8cb791",
       "id": "my-night-shift",
       "kind": "agent_spec",
       "metadata": {
@@ -19,7 +19,7 @@
     },
     {
       "artifactId": "workflow_my-night-shift-workflow-json",
-      "fingerprint": "fnv1a64:ebbc513f88c422a9",
+      "fingerprint": "fnv1a64:9cc53f72cf13aebe",
       "id": "my-night-shift-workflow",
       "kind": "workflow",
       "metadata": {
@@ -340,7 +340,7 @@
   "name": "My Night Shift Framework Bundle",
   "releaseArtifacts": [
     {
-      "fingerprint": "fnv1a64:5c7238ec0ca06ac4",
+      "fingerprint": "fnv1a64:efdf5ac37f8cb791",
       "id": "agent_spec_my-night-shift-json",
       "kind": "agent_spec",
       "metadata": {
@@ -355,7 +355,7 @@
       "uri": "omega://framework/my-night-shift-framework/agents/my-night-shift.json"
     },
     {
-      "fingerprint": "fnv1a64:ebbc513f88c422a9",
+      "fingerprint": "fnv1a64:9cc53f72cf13aebe",
       "id": "workflow_my-night-shift-workflow-json",
       "kind": "workflow",
       "metadata": {
@@ -402,7 +402,7 @@
       "uri": "omega://framework/my-night-shift-framework/workflow-evals/my-night-shift-framework-my-night-shift-workflow-workflow-eval.json"
     },
     {
-      "fingerprint": "fnv1a64:117d9c2660f17aa3",
+      "fingerprint": "fnv1a64:10104cf053a4e9b6",
       "id": "custom_my-night-shift-framework-my-night-shift-agent-optimization-json",
       "kind": "custom",
       "metadata": {
@@ -418,7 +418,7 @@
       "uri": "omega://framework/my-night-shift-framework/optimizations/my-night-shift-framework-my-night-shift-agent-optimization.json"
     },
     {
-      "fingerprint": "fnv1a64:ee42738f2e2076e3",
+      "fingerprint": "fnv1a64:6ec7b9a2ea47c6ff",
       "id": "custom_my-night-shift-framework-my-night-shift-workflow-workflow-optimization-json",
       "kind": "custom",
       "metadata": {
