@@ -12,19 +12,26 @@
 | Restarted process checked | After restart | PID `2568` was confirmed running |
 | Test supervisor stopped for investigation | After journal inspection | PID `2568` was terminated |
 
-## Observed Omega journal behaviour
+## Existing post-restart SCOUT session evidence
 
-After the supervisor restart, the durable journal contained successful SCOUT tool records. The inspected records had new workflow lineage IDs and showed 12 files scanned with 0 findings.
+The existing Omega durable journal contains three successful SCOUT tool executions inspected from its tail. All three reported 12 scanned files and 0 findings.
 
-Searches of the journal did not find records for `darkforge_fixer`, `approval`, or `policy-approval`. The workflow definition connects SCOUT to APPROVAL and then FIXER, but the inspected runtime evidence did not show those later steps executing.
+| Journal result timestamp (UTC) | Time (IST) | Workflow lineage | Result |
+|---|---|---|---|
+| 2026-12-22 06:07:01.218Z | 11:37:01.218 | `workflow_lineage_1332d4a0-aa63-4241-84f2-1aa8c1a7586f` | SCOUT succeeded; 12 files; 0 findings |
+| 2026-12-22 06:07:15.573Z | 11:37:15.573 | `workflow_lineage_2dfd6330-d98b-451f-ad90-b5d3371c7501` | SCOUT succeeded; 12 files; 0 findings |
+| 2026-12-22 06:07:30.069Z | 11:37:30.069 | `workflow_lineage_39aa6e71-2d46-4676-8e71-059c93ffddf8` | SCOUT succeeded; 12 files; 0 findings |
+
+These are three separate workflow lineage IDs. They provide evidence of three successful SCOUT executions in the existing journal. They must not be represented as one workflow resuming from a previous checkpoint.
 
 ## Result
 
 - **Verified:** The supervisor process was stopped and restarted.
-- **Verified:** The restarted supervisor ran SCOUT cycles.
-- **Not verified:** Omega resuming a previously pending workflow step from its durable checkpoint.
-- **Not verified:** FIXER execution after restart.
+- **Verified:** The restarted supervisor was observed running SCOUT executions.
+- **Verified:** Three successful SCOUT journal records were inspected; each scanned 12 files and reported 0 findings.
+- **Not verified:** Omega resumed a previously pending workflow step from its durable checkpoint.
+- **Not verified:** FIXER executed after restart using findings preserved from before the interruption.
 
-**This is an incomplete pull-the-plug recovery test, not proof of successful checkpoint recovery.** Further investigation is required before marking the recovery requirement as passed.
+**This is an incomplete pull-the-plug recovery test, not proof of successful Omega checkpoint recovery or FIXER-after-recovery execution.** The three SCOUT sessions are retained as valid evidence of post-restart SCOUT activity, not upgraded into claims they do not establish.
 
-The separate six-hour unattended-run requirement is not established by this test.
+The separate six-hour unattended-run requirement is not established by this test and must be demonstrated independently.
