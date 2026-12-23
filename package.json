@@ -11,7 +11,7 @@
     "check:scaffold": "tsx scripts/check-scaffold.ts",
     "scan": "tsx scripts/scan-repo.ts",
     "prepack": "npm run check:scaffold",
-    "test:ci": "tsx scripts/darkforge-fixer.test.ts && tsx scripts/darkforge-integration.test.ts && tsx scripts/test-darkforge-recovery.ts"
+    "test:ci": "tsx scripts/darkforge-fixer.test.ts && tsx scripts/darkforge-integration.test.ts && tsx scripts/test-darkforge-recovery.ts && tsx scripts/tools-coverage.test.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",
