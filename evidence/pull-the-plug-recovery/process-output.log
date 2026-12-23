@@ -1,0 +1,15 @@
+=== DARKFORGE Issue Summary ===
+Files scanned: 9
+Total findings: 1
+JSON report saved: darkforge-report.json
+Text report saved: darkforge-report.txt
+DARKFORGE SCOUT completed.
+Report saved: runs\run-2026-12-23T04-00-49-452Z\scout-report.json
+SCOUT checkpoint saved.
+RECOVERY_TEST_READY
+{
+  "runId": "run-2026-12-23T04-00-49-452Z",
+  "reportPath": "runs\\run-2026-12-23T04-00-49-452Z\\scout-report.json",
+  "processId": 4920,
+  "scoutCompletedAt": "2026-12-23T04:00:49.469Z"
+}

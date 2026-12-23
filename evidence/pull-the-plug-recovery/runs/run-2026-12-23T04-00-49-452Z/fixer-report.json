@@ -1,0 +1,19 @@
+{
+  "proposedFixes": [
+    {
+      "file": "src/recovery-fixture.ts",
+      "line": 1,
+      "type": "TODO",
+      "message": "TODO comment found",
+      "evidence": "// TODO: verify recovery after process restart",
+      "severity": "Medium",
+      "priority": 2,
+      "reason": "A comment indicates unfinished work.",
+      "suggestedFix": "Complete the task or remove the outdated TODO.",
+      "status": "suggested"
+    }
+  ],
+  "fixedIssues": [],
+  "changedFiles": [],
+  "timestamp": "2026-12-23T04:05:44.292Z"
+}

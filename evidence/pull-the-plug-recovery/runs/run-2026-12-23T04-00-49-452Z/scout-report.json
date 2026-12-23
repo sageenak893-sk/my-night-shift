@@ -1,0 +1,19 @@
+{
+  "scannedFiles": 9,
+  "totalIssues": 1,
+  "issues": [
+    {
+      "file": "src/recovery-fixture.ts",
+      "line": 1,
+      "type": "TODO",
+      "message": "TODO comment found",
+      "evidence": "// TODO: verify recovery after process restart",
+      "severity": "Medium",
+      "priority": 2,
+      "reason": "A comment indicates unfinished work.",
+      "suggestedFix": "Complete the task or remove the outdated TODO."
+    }
+  ],
+  "reportPath": "runs\\run-2026-12-23T04-00-49-452Z\\scout-report.json",
+  "timestamp": "2026-12-23T04:00:49.452Z"
+}

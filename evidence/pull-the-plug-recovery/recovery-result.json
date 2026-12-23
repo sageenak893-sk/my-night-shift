@@ -1,0 +1,9 @@
+{
+  "runId": "run-2026-12-23T04-00-49-452Z",
+  "previousProcessId": 4920,
+  "recoveryProcessId": 11532,
+  "recoveredAt": "2026-12-23T04:05:44.294Z",
+  "fixerCompleted": true,
+  "fixerPending": false,
+  "proposedFixes": 1
+}
