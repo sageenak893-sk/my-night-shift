@@ -2,8 +2,8 @@
 // Accepts SCOUT findings, proposes and applies fixes with approval.
 
 import { pathToFileURL } from 'node:url';
-import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeFileSync, mkdirSync, existsSync, readFileSync, realpathSync } from 'node:fs';
+import { join, resolve, relative, isAbsolute, sep } from 'node:path';
 import * as fs from 'node:fs';
 import type { Issue } from './scanner.js';
 
@@ -121,13 +121,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     let input: FixerInput;
     if (inputPath) {
-      input = JSON.parse(readFileSync(inputPath, 'utf8'));
+      const safeRoot = realpathSync(process.cwd());
+      const resolvedInputPath = realpathSync(resolve(safeRoot, inputPath));
+      const relativeInputPath = relative(safeRoot, resolvedInputPath);
+      if (relativeInputPath === '..' || relativeInputPath.startsWith('..' + sep) || isAbsolute(relativeInputPath)) {
+        throw new Error('Input file must be inside the project directory.');
+      }
+      input = JSON.parse(readFileSync(resolvedInputPath, 'utf8'));
     } else {
       input = JSON.parse(fs.readFileSync(0, 'utf-8'));
     }
-    runFixer(input).then(out => {
+    void runFixer(input).then(out => {
       console.log(JSON.stringify(out, null, 2));
-      if (out.error) process.exit(1);
+      if (out.error) process.exitCode = 1;
+    }).catch(error => {
+      console.error('FIXER execution failed:', error);
+      process.exitCode = 1;
     });
   } catch (error) {
     console.error('Invalid input:', error);
