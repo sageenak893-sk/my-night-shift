@@ -1,4 +1,4 @@
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -60,12 +60,14 @@ fs.appendFileSync(TS_LOG, `[START] ${startISO}\n`);
 function logExecution(msg) {
   const line = `[${new Date().toISOString()}] ${msg}`;
   fs.appendFileSync(EXEC_LOG, line + '\n');
-  fs.fdatasyncSync(fs.openSync(EXEC_LOG, 'a')); // Flush for evidence
+  const fd = fs.openSync(EXEC_LOG, 'a');
+  try { fs.fdatasyncSync(fd); } finally { fs.closeSync(fd); } // Flush and release descriptor
 }
 
 function logTimestamp(tag) {
   fs.appendFileSync(TS_LOG, `[${tag}] ${new Date().toISOString()}\n`);
-  fs.fdatasyncSync(fs.openSync(TS_LOG, 'a'));
+  const fd = fs.openSync(TS_LOG, 'a');
+  try { fs.fdatasyncSync(fd); } finally { fs.closeSync(fd); }
 }
 
 function wait(ms) {
@@ -73,28 +75,31 @@ function wait(ms) {
 }
 
 async function runWorkflow(cycleNum) {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     logTimestamp(`CYCLE_START_${cycleNum}`);
     logExecution(`Cycle ${cycleNum}: Starting`);
-    const child = exec('cmd.exe /c npx.cmd tsx darkforge-omega-runner.ts', {timeout: 6*60*60*1000}, (err, stdout, stderr) => {
-      const finish = new Date();
+    const tsxCli = path.join(__dirname, 'node_modules', 'tsx', 'dist', 'cli.mjs');
+    execFile(process.execPath, [tsxCli, 'darkforge-omega-runner.ts'], {
+      cwd: __dirname,
+      timeout: SIX_HOURS_MS
+    }, (err, stdout, stderr) => {
       logTimestamp(`CYCLE_END_${cycleNum}`);
+      if (stdout) fs.appendFileSync(EXEC_LOG, stdout);
+      if (stderr) fs.appendFileSync(EXEC_LOG, stderr);
       if (err) {
-        logExecution(`Cycle ${cycleNum}: FAILED :: ${err}`);
-        fs.appendFileSync(EXEC_LOG, `ERR_STACK: ${(err && err.stack) || ''}\n`);
-        // appendFileSync reliably flushes to disk on Node; explicit fdatasync unnecessary
-      } else {
-        logExecution(`Cycle ${cycleNum}: Completed successfully.`);
+        logExecution(`Cycle ${cycleNum}: FAILED :: ${err.message}`);
+        reject(err);
+        return;
       }
-      // Record only journal metadata to prevent unbounded log duplication.
+      logExecution(`Cycle ${cycleNum}: Completed successfully.`);
       try {
         const journalPath = path.join(__dirname, 'runs', 'darkforge-omega-journal.jsonl');
         const journalSize = fs.existsSync(journalPath) ? fs.statSync(journalPath).size : 0;
         logExecution(`Cycle ${cycleNum}: Omega journal size=${journalSize} bytes.`);
-      } catch (e) {
-        logExecution(`Cycle ${cycleNum}: Journal metadata unavailable - ${e.message}`);
+        resolve();
+      } catch (error) {
+        reject(error);
       }
-      resolve();
     });
   });
 }
@@ -136,4 +141,7 @@ async function supervisor() {
   }
 }
 
-supervisor();
+supervisor().catch(error => {
+  logExecution('Supervisor failed: ' + (error instanceof Error ? error.message : String(error)));
+  process.exitCode = 1;
+});
