@@ -72,6 +72,12 @@ jobs:
           try {
             $result = Invoke-RestMethod -Uri $uri -Headers $headers -Method Get
             $result.projectStatus | ConvertTo-Json -Depth 20
+            Write-Host "=== NEW CODE MEASURES ==="
+            $measures = Invoke-RestMethod -Uri "https://sonarcloud.io/api/measures/component?component=$env:SONAR_PROJECT_KEY&branch=main&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines" -Headers $headers -Method Get
+            $measures.component.measures | ConvertTo-Json -Depth 10
+            Write-Host "=== OPEN VULNERABILITIES ==="
+            $issues = Invoke-RestMethod -Uri "https://sonarcloud.io/api/issues/search?componentKeys=$env:SONAR_PROJECT_KEY&branch=main&types=VULNERABILITY&resolved=false&ps=100" -Headers $headers -Method Get
+            $issues.issues | Select-Object component,line,rule,message,severity,status | ConvertTo-Json -Depth 10
           } catch {
             Write-Host "Could not retrieve Quality Gate conditions: $($_.Exception.Message)"
             if ($_.ErrorDetails.Message) { Write-Host $_.ErrorDetails.Message }
