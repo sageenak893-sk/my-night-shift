@@ -33,13 +33,11 @@ const fixer = getTool(fixerNode.config.tool);
   // 2. Require explicit approval
   const approvalArg = process.argv.find(arg => arg.startsWith("--approval="));
   if (!approvalArg) {
-    console.error("ERROR: Approval argument missing. Usage: node run-workflow.js --approval=true|false");
-    process.exit(1);
+    throw new Error("Approval argument missing. Usage: node run-workflow.js --approval=true|false");
   }
   const approval = approvalArg.split("=")[1] === "true";
   if (!approval) {
-    console.error("ERROR: Approval must be explicitly true to run FIXER. Halting.");
-    process.exit(1);
+    throw new Error("Approval must be explicitly true to run FIXER. Halting.");
   }
 
   // 3. Run FIXER
@@ -50,4 +48,7 @@ const fixer = getTool(fixerNode.config.tool);
   };
   const fixerOutput = await fixer.execute(fixerInput, { /* context stub */ });
   console.log("FIXER result:", fixerOutput);
-})();
+})().catch(error => {
+  console.error('DARKFORGE workflow failed:', error);
+  process.exitCode = 1;
+});
