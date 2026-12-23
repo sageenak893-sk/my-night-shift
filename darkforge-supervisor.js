@@ -136,4 +136,7 @@ async function supervisor() {
   }
 }
 
-supervisor();
+void supervisor().catch(error => {
+  logExecution('Supervisor fatal error: ' + (error instanceof Error ? error.stack || error.message : String(error)));
+  process.exitCode = 1;
+});
