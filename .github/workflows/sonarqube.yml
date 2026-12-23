@@ -66,6 +66,7 @@ jobs:
         env:
           SONAR_TOKEN: ${{ env.SONAR_TOKEN }}
           SONAR_PROJECT_KEY: ${{ steps.auth.outputs.project-key }}
+          SONAR_ORGANIZATION: ${{ steps.auth.outputs.organization }}
         run: |
           $headers = @{ Authorization = "Bearer $env:SONAR_TOKEN" }
           $uri = "https://sonarcloud.io/api/qualitygates/project_status?projectKey=$env:SONAR_PROJECT_KEY&branch=main"
@@ -75,8 +76,11 @@ jobs:
             Write-Host "=== NEW CODE MEASURES ==="
             $measures = Invoke-RestMethod -Uri "https://sonarcloud.io/api/measures/component?component=$env:SONAR_PROJECT_KEY&branch=main&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines" -Headers $headers -Method Get
             $measures.component.measures | ConvertTo-Json -Depth 10
+            Write-Host "=== FILE-LEVEL NEW COVERAGE ==="
+            $tree = Invoke-RestMethod -Uri "https://sonarcloud.io/api/measures/component_tree?component=$env:SONAR_PROJECT_KEY&branch=main&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines&qualifiers=FIL" -Headers $headers -Method Get
+            $tree.components | Select-Object path,@{N='new_coverage';E={$_.measures | Where-Object metric -eq 'new_coverage' | Select-Object -ExpandProperty value}},@{N='uncovered';E={$_.measures | Where-Object metric -eq 'new_uncovered_lines' | Select-Object -ExpandProperty value}},@{N='lines';E={$_.measures | Where-Object metric -eq 'new_lines_to_cover' | Select-Object -ExpandProperty value}} | ConvertTo-Json -Depth 10
             Write-Host "=== OPEN VULNERABILITIES ==="
-            $issues = Invoke-RestMethod -Uri "https://sonarcloud.io/api/issues/search?componentKeys=$env:SONAR_PROJECT_KEY&branch=main&types=VULNERABILITY&resolved=false&ps=100" -Headers $headers -Method Get
+            $issues = Invoke-RestMethod -Uri "https://sonarcloud.io/api/issues/search?componentKeys=$env:SONAR_PROJECT_KEY&branch=main&organization=$env:SONAR_ORGANIZATION&types=VULNERABILITY&resolved=false&ps=100" -Headers $headers -Method Get
             $issues.issues | Select-Object component,line,rule,message,severity,status | ConvertTo-Json -Depth 10
           } catch {
             Write-Host "Could not retrieve Quality Gate conditions: $($_.Exception.Message)"
