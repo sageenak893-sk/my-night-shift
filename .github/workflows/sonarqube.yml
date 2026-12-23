@@ -23,13 +23,25 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '22.18'
 
       - name: Install dependencies
         run: npm ci
 
       - name: TypeScript compile-check
         run: npm run typecheck
+
+      - name: Run DARKFORGE tests and collect coverage
+        run: npx --yes c8@10.1.3 --reporter=lcov --reporter=text --include="scripts/**/*.ts" --exclude="scripts/**/*.test.ts" --exclude="scripts/test-darkforge-recovery.ts" npm run test:ci
+
+      - name: Verify LCOV coverage report
+        run: |
+          if (!(Test-Path "coverage/lcov.info")) {
+            throw "Coverage report missing: coverage/lcov.info"
+          }
+          if ((Get-Item "coverage/lcov.info").Length -eq 0) {
+            throw "Coverage report is empty"
+          }
 
       - name: Run custom scanner
         run: npm run scan
@@ -45,4 +57,5 @@ jobs:
             -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
             -Dsonar.organization=${{ steps.auth.outputs.organization }}
             -Dsonar.typescript.tsconfigPath=tsconfig.json
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.qualitygate.wait=true
