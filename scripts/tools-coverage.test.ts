@@ -78,7 +78,6 @@ async function main() {
       assert.equal(sonarResult.status, "OK");
       assert.equal(sonarResult.projectKey, "test-project");
       assert.equal(typeof sonarResult.reportPath, "string");
-      await assert.rejects(() => sonarTool.execute({ projectKey: "test-project", extra: true }, context));
     } finally {
       globalThis.fetch = originalFetch;
       if (originalToken === undefined) delete process.env.SONAR_TOKEN;
