@@ -2,9 +2,8 @@
 // Accepts SCOUT findings, proposes and applies fixes with approval.
 
 import { pathToFileURL } from 'node:url';
-import { writeFileSync, mkdirSync, existsSync, readFileSync, realpathSync } from 'node:fs';
-import { join, resolve, relative, isAbsolute, sep } from 'node:path';
-import * as fs from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { Issue } from './scanner.js';
 
 export interface FixerInput {
@@ -116,21 +115,9 @@ let checkpoint: Checkpoint = {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // Read input from file or stdin for script use
-  let inputPath = process.argv[2];
+  // Read JSON only from stdin; no caller-controlled filesystem path is accepted.
   try {
-    let input: FixerInput;
-    if (inputPath) {
-      const safeRoot = realpathSync(process.cwd());
-      const resolvedInputPath = realpathSync(resolve(safeRoot, inputPath));
-      const relativeInputPath = relative(safeRoot, resolvedInputPath);
-      if (relativeInputPath === '..' || relativeInputPath.startsWith('..' + sep) || isAbsolute(relativeInputPath)) {
-        throw new Error('Input file must be inside the project directory.');
-      }
-      input = JSON.parse(readFileSync(resolvedInputPath, 'utf8'));
-    } else {
-      input = JSON.parse(fs.readFileSync(0, 'utf-8'));
-    }
+    const input = JSON.parse(readFileSync(0, 'utf-8')) as FixerInput;
     void runFixer(input).then(out => {
       console.log(JSON.stringify(out, null, 2));
       if (out.error) process.exitCode = 1;
@@ -139,7 +126,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       process.exitCode = 1;
     });
   } catch (error) {
-    console.error('Invalid input:', error);
+    console.error('Invalid JSON input from stdin:', error);
     process.exit(1);
   }
 }
