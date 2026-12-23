@@ -7,7 +7,7 @@ import {
   type AgentWorkflow
 } from "@future-agi/omega-core";
 
-import { scaffoldTools } from "./tools.js";
+import { scaffoldTools } from "./tools.ts";
 
 const workflow = JSON.parse(
   readFileSync("./omega.workflow.json", "utf8")

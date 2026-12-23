@@ -68,12 +68,18 @@ export const scaffoldTools = [
       }
 
       const validatedIssues: Issue[] = [];
+      let autoApprovalSafe = true;
+      let escalateRequired = false;
 
       for (const item of input.issues) {
         if (!isIssue(item)) {
           throw new Error("Invalid issue format received by FIXER.");
         }
-
+        // Approve only low/medium; escalate or require manual for high/critical
+        if (item.severity === "Critical" || item.severity === "High") {
+          autoApprovalSafe = false;
+          escalateRequired = true;
+        }
         validatedIssues.push({
           file: item.file,
           line: item.line,
@@ -89,9 +95,18 @@ export const scaffoldTools = [
         });
       }
 
+      let approvalFinal = input.approval;
+      if (validatedIssues.length > 0) {
+        if (autoApprovalSafe) {
+          approvalFinal = true;
+        } else if (escalateRequired) {
+          throw new Error("Unsafe proposal: manual or policy escalation required for high/critical severity.");
+        }
+      }
+
       const fixerInput: FixerInput = {
         issues: validatedIssues,
-        approval: input.approval,
+        approval: approvalFinal,
         ...(typeof input.runId === "string"
           ? { runId: input.runId }
           : {}),
@@ -212,6 +227,47 @@ export const scaffoldTools = [
         tags: ["omega-init", "tool-stub", "create_ticket"]
       });
       return scaffoldToolResult("create_ticket", input, "stubbed");
+    }
+  }),
+  tool({
+    name: "darkforge_sonarqube_quality_gate",
+    description: "Fetch the DARKFORGE project's real SonarQube Cloud Quality Gate status.",
+    inputSchema: jsonObjectSchema({
+      projectKey: { type: "string" }
+    }, {
+      required: ["projectKey"],
+      additionalProperties: false
+    }),
+    async execute(input) {
+      const projectKey = String(input.projectKey);
+      const url = new URL("/api/qualitygates/project_status", "https://sonarcloud.io");
+      url.searchParams.set("projectKey", projectKey);
+
+      const headers: Record<string, string> = {
+        Accept: "application/json"
+      };
+      const token = process.env.SONAR_TOKEN;
+      if (token) {
+        headers.Authorization = `Basic ${Buffer.from(`${token}:`).toString("base64")}`;
+      }
+
+      const response = await fetch(url, { headers });
+      if (!response.ok) {
+        throw new Error(`SonarQube API failed: HTTP ${response.status}. Check project access or SONAR_TOKEN.`);
+      }
+
+      const result = await response.json();
+      const reportDir = `runs/sonarqube-${Date.now()}`;
+      const fs = await import("node:fs/promises");
+      await fs.mkdir(reportDir, { recursive: true });
+      await fs.writeFile(`${reportDir}/sonarqube-qualitygate.json`, JSON.stringify(result, null, 2), "utf8");
+
+      return toJsonObject({
+        status: result.projectStatus?.status ?? "UNKNOWN",
+        projectKey,
+        reportPath: `${reportDir}/sonarqube-qualitygate.json`,
+        qualityGate: result.projectStatus
+      });
     }
   }),
   tool({

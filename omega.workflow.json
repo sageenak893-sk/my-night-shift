@@ -22,7 +22,11 @@
                       "label":  "DARKFORGE FIXER",
                       "description":  "Propose and safely apply fixes with approval (DARKFORGE FIXER).",
                       "config":  {
-                                     "tool":  "darkforge_fixer"
+                                     "tool":  "darkforge_fixer",
+                                     "arguments":  {
+                                                       "approval":  false,
+                                                       "issues":  "{{nodes.scout.content.issues}}"
+                                                   }
                                  }
                   },
                   {
@@ -31,10 +35,10 @@
                       "label":  "SonarQube Analysis",
                       "description":  "Analyze code using SonarQube and produce Quality Gate verdict.",
                       "config":  {
-                                     "runtime":  "mcp",
-                                     "entrypoint":  "mcp__sonarqube__get_project_quality_gate_status",
-                                     "input":  "runs/{{runId}}/fixer-report.json",
-                                     "output":  "runs/{{runId}}/sonarqube-qualitygate.json"
+                                     "tool":  "darkforge_sonarqube_quality_gate",
+                                     "arguments":  {
+                                                       "projectKey":  "sageenak893-sk_my-night-shift"
+                                                   }
                                  }
                   },
                   {
@@ -42,17 +46,6 @@
                       "kind":  "input",
                       "label":  "User input",
                       "description":  "Initial request or multimodal turn."
-                  },
-                  {
-                      "id":  "approval",
-                      "kind":  "approval",
-                      "label":  "Policy approval",
-                      "description":  "Human or policy gate before final output reaches production.",
-                      "config":  {
-                                     "approvalId":  "policy-approval",
-                                     "reason":  "Review the draft before external action or publication.",
-                                     "required":  true
-                                 }
                   },
                   {
                       "id":  "final",
@@ -72,18 +65,6 @@
                       "kind":  "next"
                   },
                   {
-                      "id":  "scout-approval",
-                      "source":  "scout",
-                      "target":  "approval",
-                      "kind":  "next"
-                  },
-                  {
-                      "id":  "approval-fixer",
-                      "source":  "approval",
-                      "target":  "fixer",
-                      "kind":  "next"
-                  },
-                  {
                       "id":  "fixer-sonarqube",
                       "source":  "fixer",
                       "target":  "sonarqube-analysis",
@@ -93,6 +74,12 @@
                       "id":  "sonarqube-final",
                       "source":  "sonarqube-analysis",
                       "target":  "final",
+                      "kind":  "next"
+                  },
+                  {
+                      "id":  "scout-fixer",
+                      "source":  "scout",
+                      "target":  "fixer",
                       "kind":  "next"
                   }
               ],
