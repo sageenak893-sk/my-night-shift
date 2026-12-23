@@ -21,7 +21,7 @@ if (!scoutNode || !fixerNode) throw new Error("SCOUT or FIXER node missing from 
 const scout = getTool(scoutNode.config.tool);
 const fixer = getTool(fixerNode.config.tool);
 
-(async () => {
+(async function main() {
   // 1. Run SCOUT
   console.log("== Running DARKFORGE SCOUT ==");
   const scoutOutput = await scout.execute({}, { /* context stub */ });
@@ -50,4 +50,7 @@ const fixer = getTool(fixerNode.config.tool);
   };
   const fixerOutput = await fixer.execute(fixerInput, { /* context stub */ });
   console.log("FIXER result:", fixerOutput);
-})();
+})().catch(error => {
+  console.error('DARKFORGE workflow failed:', error);
+  process.exitCode = 1;
+});
