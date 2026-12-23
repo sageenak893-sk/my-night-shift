@@ -1,4 +1,4 @@
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -76,7 +76,8 @@ async function runWorkflow(cycleNum) {
   return new Promise(resolve => {
     logTimestamp(`CYCLE_START_${cycleNum}`);
     logExecution(`Cycle ${cycleNum}: Starting`);
-    const child = exec('cmd.exe /c npx.cmd tsx darkforge-omega-runner.ts', {timeout: 6*60*60*1000}, (err, stdout, stderr) => {
+    const tsxCli = path.join(__dirname, 'node_modules', 'tsx', 'dist', 'cli.mjs');
+    execFile(process.execPath, [tsxCli, path.join(__dirname, 'darkforge-omega-runner.ts')], {cwd: __dirname, timeout: 6*60*60*1000, windowsHide: true}, (err, stdout, stderr) => {
       const finish = new Date();
       logTimestamp(`CYCLE_END_${cycleNum}`);
       if (err) {
