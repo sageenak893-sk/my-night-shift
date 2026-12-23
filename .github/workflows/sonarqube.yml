@@ -59,3 +59,20 @@ jobs:
             -Dsonar.typescript.tsconfigPath=tsconfig.json
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.qualitygate.wait=true
+
+      - name: Print exact SonarQube Quality Gate conditions
+        if: always()
+        shell: pwsh
+        env:
+          SONAR_TOKEN: ${{ env.SONAR_TOKEN }}
+          SONAR_PROJECT_KEY: ${{ steps.auth.outputs.project-key }}
+        run: |
+          $headers = @{ Authorization = "Bearer $env:SONAR_TOKEN" }
+          $uri = "https://sonarcloud.io/api/qualitygates/project_status?projectKey=$env:SONAR_PROJECT_KEY&branch=main"
+          try {
+            $result = Invoke-RestMethod -Uri $uri -Headers $headers -Method Get
+            $result.projectStatus | ConvertTo-Json -Depth 20
+          } catch {
+            Write-Host "Could not retrieve Quality Gate conditions: $($_.Exception.Message)"
+            if ($_.ErrorDetails.Message) { Write-Host $_.ErrorDetails.Message }
+          }
