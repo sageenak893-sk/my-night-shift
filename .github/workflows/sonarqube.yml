@@ -43,6 +43,32 @@ jobs:
             throw "Coverage report is empty"
           }
 
+      - name: Report per-file coverage from LCOV
+        shell: pwsh
+        run: |
+          $records = @()
+          $current = $null
+          foreach ($line in Get-Content "coverage/lcov.info") {
+            if ($line.StartsWith("SF:")) {
+              if ($null -ne $current) { $records += [pscustomobject]$current }
+              $current = @{ file = $line.Substring(3); lines = 0; hit = 0 }
+            } elseif ($line.StartsWith("LF:") -and $null -ne $current) {
+              $current.lines = [int]$line.Substring(3)
+            } elseif ($line.StartsWith("LH:") -and $null -ne $current) {
+              $current.hit = [int]$line.Substring(3)
+            }
+          }
+          if ($null -ne $current) { $records += [pscustomobject]$current }
+          $records | ForEach-Object {
+            [pscustomobject]@{
+              file = $_.file
+              lines = $_.lines
+              hit = $_.hit
+              uncovered = $_.lines - $_.hit
+              coverage = if ($_.lines -gt 0) { [math]::Round(100 * $_.hit / $_.lines, 1) } else { 100 }
+            }
+          } | Sort-Object uncovered -Descending | Format-Table -AutoSize
+
       - name: Run custom scanner
         run: npm run scan
 
@@ -78,7 +104,7 @@ jobs:
             $measures.component.measures | ConvertTo-Json -Depth 10
             Write-Host "=== FILE-LEVEL NEW COVERAGE ==="
             $tree = Invoke-RestMethod -Uri "https://sonarcloud.io/api/measures/component_tree?component=$env:SONAR_PROJECT_KEY&branch=main&metricKeys=new_coverage,new_lines_to_cover,new_uncovered_lines&qualifiers=FIL" -Headers $headers -Method Get
-            $tree.components | Select-Object path,@{N='new_coverage';E={$_.measures | Where-Object metric -eq 'new_coverage' | Select-Object -ExpandProperty value}},@{N='uncovered';E={$_.measures | Where-Object metric -eq 'new_uncovered_lines' | Select-Object -ExpandProperty value}},@{N='lines';E={$_.measures | Where-Object metric -eq 'new_lines_to_cover' | Select-Object -ExpandProperty value}} | ConvertTo-Json -Depth 10
+            $tree.components | Select-Object path,@{N='new_coverage';E={($_.measures | Where-Object metric -eq 'new_coverage').periods[0].value}},@{N='uncovered';E={($_.measures | Where-Object metric -eq 'new_uncovered_lines').periods[0].value}},@{N='lines';E={($_.measures | Where-Object metric -eq 'new_lines_to_cover').periods[0].value}} | ConvertTo-Json -Depth 10
             Write-Host "=== OPEN VULNERABILITIES ==="
             $issues = Invoke-RestMethod -Uri "https://sonarcloud.io/api/issues/search?componentKeys=$env:SONAR_PROJECT_KEY&branch=main&organization=$env:SONAR_ORGANIZATION&types=VULNERABILITY&resolved=false&ps=100" -Headers $headers -Method Get
             $issues.issues | Select-Object component,line,rule,message,severity,status | ConvertTo-Json -Depth 10
