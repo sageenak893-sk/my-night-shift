@@ -3,7 +3,7 @@
 
 import { pathToFileURL } from 'node:url';
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve, relative, isAbsolute } from 'node:path';
 import * as fs from 'node:fs';
 import type { Issue } from './scanner.js';
 
@@ -52,9 +52,17 @@ async function runFixer(input: FixerInput): Promise<FixerOutput> {
   } = input;
   const timestamp = new Date().toISOString();
   const runId = input.runId || `run-${timestamp.replace(/[:.]/g, "-")}`;
-  const runDir = join('runs', runId);
-  if (!existsSync('runs')) mkdirSync('runs');
-  if (!existsSync(runDir)) mkdirSync(runDir);
+  if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(runId)) {
+    throw new Error("Invalid runId: only letters, numbers, underscores and hyphens are allowed.");
+  }
+  const repositoryRoot = resolve(baseDir);
+  const runsDir = resolve(repositoryRoot, "runs");
+  const runDir = resolve(runsDir, runId);
+  const relativeRunDir = relative(runsDir, runDir);
+  if (isAbsolute(relativeRunDir) || relativeRunDir.startsWith("..")) {
+    throw new Error("FIXER run directory must remain inside the repository runs directory.");
+  }
+  mkdirSync(runDir, { recursive: true });
   const checkpointPath = join(runDir, '.checkpoint.json');
   type Checkpoint = {
   runId: string;
@@ -125,10 +133,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     } else {
       input = JSON.parse(fs.readFileSync(0, 'utf-8'));
     }
-    runFixer(input).then(out => {
-      console.log(JSON.stringify(out, null, 2));
-      if (out.error) process.exit(1);
-    });
+    runFixer(input)
+      .then(out => {
+        console.log(JSON.stringify(out, null, 2));
+        if (out.error) process.exitCode = 1;
+      })
+      .catch(error => {
+        console.error("FIXER execution failed:", error);
+        process.exitCode = 1;
+      });
   } catch (error) {
     console.error('Invalid input:', error);
     process.exit(1);
