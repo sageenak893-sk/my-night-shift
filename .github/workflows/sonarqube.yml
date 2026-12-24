@@ -83,6 +83,9 @@ jobs:
             -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
             -Dsonar.organization=${{ steps.auth.outputs.organization }}
             -Dsonar.typescript.tsconfigPath=tsconfig.json
+            -Dsonar.tests=scripts
+            -Dsonar.test.inclusions=**/*.test.ts,scripts/test-darkforge-recovery.ts
+            -Dsonar.exclusions=**/*.test.ts,scripts/test-darkforge-recovery.ts
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.qualitygate.wait=true
 
